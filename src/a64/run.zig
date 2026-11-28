@@ -88,7 +88,7 @@ pub fn runRef(cpu: *Cpu, regs: *Regs) u32 {
             .jump => left -= 1,
             .trap => if (h.trap == .counter) {
                 // MRS CNTVCT_EL0: retires with the instructions retired before it.
-                branch.finishCounter(s, cpu.icount +% (start - left));
+                branch.finishCounter(s, cpu.counterNow(cpu.icount +% (start - left)));
                 left -= 1;
                 since_poll += 1;
                 if (since_poll < poll_every) continue;

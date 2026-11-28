@@ -156,6 +156,12 @@ struct kw_cpu {
 	/* see "jit_busy / flush_all" above */
 	uint32_t jit_busy;             /* written by kwemu only */
 	uint32_t flush_all;            /* set by other CPUs, cleared by kwemu */
+	/* CNTVCT_EL0 source: the kernel stores ktime_get_ns() and icount before
+	 * kw_run; MRS CNTVCT_EL0 then reads clock_ns + instructions since, never
+	 * below clock_last + 1.  clock_ns == 0: the retired-instruction count. */
+	uint64_t clock_ns;
+	uint64_t clock_icount;
+	uint64_t clock_last;
 };
 
 /* Zero and initialise the whole KW_CPU_SIZE block. */

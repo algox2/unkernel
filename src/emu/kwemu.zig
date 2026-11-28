@@ -302,7 +302,19 @@ pub const Cpu = extern struct {
     /// `flush_all` instead of waiting for this one's flush.
     jit_busy: u32,
     flush_all: u32,
+    clock_ns: u64,
+    clock_icount: u64,
+    clock_last: u64,
     priv: Priv,
+
+    /// MRS CNTVCT_EL0 at retired-instruction count `ic` (kw_emu.h, clock_ns).
+    pub fn counterNow(self: *Cpu, ic: u64) u64 {
+        if (self.clock_ns == 0) return ic;
+        var v = self.clock_ns +% (ic -% self.clock_icount);
+        if (v <= self.clock_last) v = self.clock_last +% 1;
+        self.clock_last = v;
+        return v;
+    }
 
     // ---- TLB ------------------------------------------------------------------
 
@@ -924,7 +936,7 @@ comptime {
     std.debug.assert(abi_version == c.KW_ABI_VERSION);
     std.debug.assert(@alignOf(Cpu) == 8);
     std.debug.assert(@sizeOf(Slot) == 16);
-    for (.{ "phys_base", "pgd", "irq_pending", "budget", "icount", "ev", "jit_busy", "flush_all" }) |f|
+    for (.{ "phys_base", "pgd", "irq_pending", "budget", "icount", "ev", "jit_busy", "flush_all", "clock_ns", "clock_icount", "clock_last" }) |f|
         std.debug.assert(@offsetOf(Cpu, f) == @offsetOf(c.struct_kw_cpu, f));
     std.debug.assert(@offsetOf(Cpu, "priv") >= @sizeOf(c.struct_kw_cpu));
     std.debug.assert(@sizeOf(Event) == @sizeOf(c.struct_kw_event));

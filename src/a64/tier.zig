@@ -316,7 +316,7 @@ pub fn run(cpu: *Cpu, regs: *Regs) u32 {
                 },
                 .trap => {
                     if (h.trap == .counter) {
-                        branch.finishCounter(s, cpu.icount +% (start - left));
+                        branch.finishCounter(s, cpu.counterNow(cpu.icount +% (start - left)));
                         left -= 1;
                         continue;
                     }
@@ -414,7 +414,7 @@ pub fn run(cpu: *Cpu, regs: *Regs) u32 {
             .counter => {
                 // MRS CNTVCT_EL0: retires with the instructions retired before it.
                 regs.pc = pcAt(cpu, blk, k);
-                branch.finishCounter(s, cpu.icount +% (start - left));
+                branch.finishCounter(s, cpu.counterNow(cpu.icount +% (start - left)));
                 left -= 1;
             },
             .stop => {
